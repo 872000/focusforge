@@ -1,7 +1,12 @@
 import Foundation
 
+/// Errors thrown by the Pomodoro state machine when a transition is not
+/// allowed from the current phase, or when the configuration is out of range.
 public enum PomodoroError: Error, Equatable, Sendable {
+    /// The requested transition (start, pause, resume, skip) is not valid
+    /// from the timer's current phase.
     case invalidTransition(String)
+    /// A configuration value is outside its allowed range; see `PomodoroConfig.validated()`.
     case invalidConfiguration(String)
 }
 
@@ -25,6 +30,9 @@ public struct PomodoroConfig: Codable, Equatable, Sendable {
         self.sessionsBeforeLongBreak = sessionsBeforeLongBreak
     }
 
+    /// Throws `PomodoroError.invalidConfiguration` unless every duration is
+    /// inside its allowed range: focus 1–180 minutes, short break 1–60,
+    /// long break 1–90, and 2–12 sessions before a long break.
     public func validated() throws {
         guard (1...180).contains(focusMinutes) else {
             throw PomodoroError.invalidConfiguration("Focus length must be 1–180 minutes.")
