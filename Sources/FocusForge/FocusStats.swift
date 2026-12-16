@@ -45,15 +45,19 @@ public struct FocusStats: Codable, Equatable, Sendable {
         }
     }
 
+    /// The log for the day containing `date`, or `nil` if that day has no
+    /// recorded activity.
     public func log(for date: Date, calendar: Calendar = .current) -> DayLog? {
         let day = calendar.startOfDay(for: date)
         return logs.first { $0.day == day }
     }
 
+    /// Completed focus sessions on the day containing `date` (0 if none).
     public func sessions(on date: Date, calendar: Calendar = .current) -> Int {
         log(for: date, calendar: calendar)?.sessionsCompleted ?? 0
     }
 
+    /// Focus time on the day containing `date`, in minutes (0 if none).
     public func focusMinutes(on date: Date, calendar: Calendar = .current) -> Double {
         Double(log(for: date, calendar: calendar)?.focusSeconds ?? 0) / 60
     }
